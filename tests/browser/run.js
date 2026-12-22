@@ -7004,6 +7004,15 @@ test('a tab that closed mid-keystroke reopens on what was typed, without a secon
   // The same row found by a link opened fresh is not that link's note: the
   // link opens as itself, and the unfinished text stays in the library.
   const left = await leaveUnfinished()
+  // The tab that left the row is dead in the case being tested, but this
+  // page stands in for it and is very much alive - and an engine that blurs
+  // it when another tab opens would have it save over the row it is
+  // pretending to have abandoned. So it lets go of the row first.
+  await page.evaluate(() => {
+    location.hash = '#new'
+  })
+  await until(() => globalThis.textarea.documentId !== undefined && location.hash === '#new')
+  await page.waitForFunction((id) => globalThis.textarea.documentId !== id, left.id)
   const second = await context.newPage()
   await second.goto(left.url)
   await second.waitForFunction(() => globalThis.textarea?.article.textContent === '# Draft')
@@ -7017,16 +7026,6 @@ test('a tab that closed mid-keystroke reopens on what was typed, without a secon
   // Nor is it another tab's to take. The row in hand is the origin's, shared
   // through localStorage: a second tab on a note of its own, reloaded while
   // the unfinished row is the one in hand, must come back as its own note.
-  // The tab that left the row is dead in the case being tested, but this
-  // page stands in for it and is very much alive - and an engine that blurs
-  // it when another tab opens would have it save over the row it is
-  // pretending to have abandoned. So it lets go of the row first.
-  await page.evaluate(() => {
-    location.hash = '#new'
-  })
-  await until(() => globalThis.textarea.documentId !== undefined && location.hash === '#new')
-  await page.waitForFunction((id) => globalThis.textarea.documentId !== id, left.id)
-
   const other = await context.newPage()
   await other.goto(server.origin + '/')
   await other.waitForFunction(() => Boolean(globalThis.textarea))
