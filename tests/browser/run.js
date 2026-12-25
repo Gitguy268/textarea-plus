@@ -59,10 +59,11 @@ const notWebkit = ENGINE_NAME === 'webkit' ? test.skip : test
 /**
  * Two tabs talking over WebRTC. On a Mac with the application firewall on,
  * the peer-to-peer UDP of Playwright's unsigned browsers between two tabs is
- * dropped (checks go out, none arrive), so there it is skipped. Elsewhere it
- * runs in every engine; it has not yet been run in CI.
+ * dropped (checks go out, none arrive), so there it is skipped. Playwright's
+ * WebKit for Linux makes both codes in CI but the two tabs never connect, so
+ * it is skipped there too. Chromium and Firefox run it in CI.
  */
-const peerToPeer = process.platform === 'darwin' ? test.skip : test
+const peerToPeer = process.platform === 'darwin' || ENGINE_NAME === 'webkit' ? test.skip : test
 
 test.before(async () => {
   await fs.mkdir(DOWNLOADS, {recursive: true})
